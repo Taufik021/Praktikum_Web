@@ -8,7 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\MediaResource;
 use App\Models\Media;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class MediaController extends Controller
 {
@@ -34,8 +37,21 @@ class MediaController extends Controller
      */
     public function store(StoreMediaRequest $request)
     {
-        //
-        $media = Media::create($request->validated());
+        // TODO 5: Simpan thumbnail tervalidasi pada disk public dan catat path-nya.
+        $data = $request->validated();
+        unset($data['thumbnail']);
+
+        if ($request->hasFile('thumbnail')) {
+            $path = $request->file('thumbnail')->store('media-thumbnails', 'public');
+
+            if ($path === false) {
+                throw new RuntimeException('Gagal menyimpan thumbnail.');
+            }
+
+            $data['thumbnail_path'] = $path;
+        }
+
+        $media = Media::create($data);
 
         return (new MediaResource($media))
             ->additional([
@@ -64,9 +80,27 @@ class MediaController extends Controller
      */
     public function update(UpdateMediaRequest $request, string $media)
     {
-        //
         $media = Media::findOrFail($media);
-        $media->update($request->validated());
+        $data = $request->validated();
+        unset($data['thumbnail']);
+        $oldThumbnail = $media->thumbnail_path;
+
+        if ($request->hasFile('thumbnail')) {
+            $path = $request->file('thumbnail')->store('media-thumbnails', 'public');
+
+            if ($path === false) {
+                throw new RuntimeException('Gagal menyimpan thumbnail.');
+            }
+
+            $data['thumbnail_path'] = $path;
+        }
+
+        $media->update($data);
+
+        if (isset($data['thumbnail_path']) && $oldThumbnail !== null) {
+            Storage::disk('public')->delete($oldThumbnail);
+        }
+
         $media->load('users');
 
         return (new MediaResource($media))
@@ -80,16 +114,23 @@ class MediaController extends Controller
      */
     public function destroy(string $id)
     {
-        //
         $media = Media::findOrFail($id);
+        $thumbnail = $media->thumbnail_path;
         $media->delete();
+
+        if ($thumbnail !== null) {
+            Storage::disk('public')->delete($thumbnail);
+        }
+
         return response()->json([
             'message' => 'Media berhasil dihapus'
         ], 200);
     }
 
-    public function userMedia(User $user)
+    public function userMedia(Request $request, User $user)
     {
+        $this->authorizeCollectionOwner($request, $user);
+
         $media = $user->media()
             ->with('users')
             ->get();
@@ -97,8 +138,10 @@ class MediaController extends Controller
         return MediaResource::collection($media);
     }
 
-    public function attachMedia(User $user, Media $media)
+    public function attachMedia(Request $request, User $user, Media $media)
     {
+        $this->authorizeCollectionOwner($request, $user);
+
         $alreadyExists = $user->media()
             ->whereKey($media->getKey())
             ->exists();
@@ -118,8 +161,10 @@ class MediaController extends Controller
             ]);
     }
 
-    public function detachMedia(User $user, Media $media)
+    public function detachMedia(Request $request, User $user, Media $media)
     {
+        $this->authorizeCollectionOwner($request, $user);
+
         $exists = $user->media()
             ->whereKey($media->getKey())
             ->exists();
@@ -135,5 +180,10 @@ class MediaController extends Controller
         return response()->json([
             'message' => 'Media berhasil dihapus dari koleksi pengguna.',
         ]);
+    }
+
+    private function authorizeCollectionOwner(Request $request, User $user): void
+    {
+        abort_unless($request->user()->is($user), 403, 'Koleksi hanya dapat diakses oleh pemiliknya.');
     }
 }

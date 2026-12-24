@@ -22,7 +22,7 @@ class UpdateMediaRequest extends FormRequest
      */
     public function rules(): array
     {
-        $media = $this->route('media');
+        $media = $this->route('media') ?? $this->route('medium');
         $mediaId = is_object($media) ? $media->getKey() : $media;
 
         return [
@@ -36,6 +36,7 @@ class UpdateMediaRequest extends FormRequest
             ],
             'type' => 'sometimes|required|string',
             'genre' => 'sometimes|required|string',
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 
@@ -50,6 +51,9 @@ class UpdateMediaRequest extends FormRequest
             'type.string' => 'Jenis media harus berupa teks.',
             'genre.required' => 'Genre media wajib diisi.',
             'genre.string' => 'Genre media harus berupa teks.',
+            'thumbnail.image' => 'Thumbnail harus berupa gambar.',
+            'thumbnail.mimes' => 'Thumbnail harus berformat JPG, PNG, atau WEBP.',
+            'thumbnail.max' => 'Ukuran thumbnail maksimal 2 MB.',
         ];
     }
 }

@@ -17,9 +17,22 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => 'password',
+            ]
+        );
+
+        // TODO 3: Buat akun creator melalui seeder, bukan dari endpoint register.
+        $creator = User::firstOrCreate(
+            ['email' => 'creator@example.com'],
+            [
+                'name' => 'FlipPlay Creator',
+                'password' => 'password',
+            ]
+        );
+        $creator->forceFill(['role' => 'creator'])->save();
     }
 }

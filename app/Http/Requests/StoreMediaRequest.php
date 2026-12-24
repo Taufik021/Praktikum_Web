@@ -22,10 +22,12 @@ class StoreMediaRequest extends FormRequest
      */
     public function rules(): array
     {
+        // TODO 5: Validasi thumbnail sebagai gambar JPG/PNG/WEBP maksimal 2 MB.
         return [
             'title' => 'required|string|max:255|unique:media,title',
             'type' => 'required|string',
             'genre' => 'required|string',
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 
@@ -40,6 +42,9 @@ class StoreMediaRequest extends FormRequest
             'type.string' => 'Jenis media harus berupa teks.',
             'genre.required' => 'Genre media wajib diisi.',
             'genre.string' => 'Genre media harus berupa teks.',
+            'thumbnail.image' => 'Thumbnail harus berupa gambar.',
+            'thumbnail.mimes' => 'Thumbnail harus berformat JPG, PNG, atau WEBP.',
+            'thumbnail.max' => 'Ukuran thumbnail maksimal 2 MB.',
         ];
     }
 }

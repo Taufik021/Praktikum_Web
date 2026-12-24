@@ -11,6 +11,7 @@ class Media extends Model
         'title',
         'type',
         'genre',
+        'thumbnail_path',
     ];
 
     public function users(): BelongsToMany

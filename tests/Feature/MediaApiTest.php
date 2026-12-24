@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Media;
 use App\Models\User;
+use App\Services\JwtTokenService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,7 +16,11 @@ class MediaApiTest extends TestCase
     {
         $this->getJson('/api/media')->assertOk();
 
-        $this->postJson('/api/media', [
+        $creator = User::factory()->create();
+        $creator->forceFill(['role' => 'creator'])->save();
+        $token = app(JwtTokenService::class)->issue($creator)['access_token'];
+
+        $this->withToken($token)->postJson('/api/creator/media', [
             'title' => 'FlipPlay API Test',
             'type' => 'Anime',
             'genre' => 'Adventure',
@@ -25,23 +30,27 @@ class MediaApiTest extends TestCase
 
         $media = Media::where('title', 'FlipPlay API Test')->firstOrFail();
 
-        $this->getJson("/api/media/{$media->id}")
+        $this->getJson("/api/creator/media/{$media->id}")
             ->assertOk()
             ->assertJsonPath('data.id', $media->id);
 
-        $this->patchJson("/api/media/{$media->id}", [
+        $this->withToken($token)->patchJson("/api/creator/media/{$media->id}", [
             'genre' => 'Fantasy',
         ])
             ->assertOk()
             ->assertJsonPath('data.genre', 'Fantasy');
 
-        $this->deleteJson("/api/media/{$media->id}")->assertOk();
-        $this->getJson("/api/media/{$media->id}")->assertNotFound();
+        $this->withToken($token)->deleteJson("/api/creator/media/{$media->id}")->assertOk();
+        $this->getJson("/api/creator/media/{$media->id}")->assertNotFound();
     }
 
     public function test_store_and_update_validation_return_422(): void
     {
-        $this->postJson('/api/media', [
+        $creator = User::factory()->create();
+        $creator->forceFill(['role' => 'creator'])->save();
+        $token = app(JwtTokenService::class)->issue($creator)['access_token'];
+
+        $this->withToken($token)->postJson('/api/creator/media', [
             'title' => '',
             'type' => '',
             'genre' => '',
@@ -55,7 +64,7 @@ class MediaApiTest extends TestCase
             'genre' => 'Drama',
         ]);
 
-        $this->postJson('/api/media', [
+        $this->withToken($token)->postJson('/api/creator/media', [
             'title' => 'Existing Media',
             'type' => 'Movie',
             'genre' => 'Drama',
@@ -63,7 +72,7 @@ class MediaApiTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['title']);
 
-        $this->patchJson("/api/media/{$media->id}", [
+        $this->withToken($token)->patchJson("/api/creator/media/{$media->id}", [
             'title' => '',
         ])
             ->assertUnprocessable()
@@ -79,14 +88,16 @@ class MediaApiTest extends TestCase
             'genre' => 'Action',
         ]);
 
-        $this->postJson("/api/users/{$user->id}/media/{$media->id}")->assertOk();
-        $this->postJson("/api/users/{$user->id}/media/{$media->id}")->assertStatus(409);
+        $token = app(JwtTokenService::class)->issue($user)['access_token'];
 
-        $this->getJson("/api/users/{$user->id}/media")
+        $this->withToken($token)->postJson("/api/users/{$user->id}/media/{$media->id}")->assertOk();
+        $this->withToken($token)->postJson("/api/users/{$user->id}/media/{$media->id}")->assertStatus(409);
+
+        $this->withToken($token)->getJson("/api/users/{$user->id}/media")
             ->assertOk()
             ->assertJsonPath('data.0.id', $media->id);
 
-        $this->deleteJson("/api/users/{$user->id}/media/{$media->id}")->assertOk();
-        $this->deleteJson("/api/users/{$user->id}/media/{$media->id}")->assertNotFound();
+        $this->withToken($token)->deleteJson("/api/users/{$user->id}/media/{$media->id}")->assertOk();
+        $this->withToken($token)->deleteJson("/api/users/{$user->id}/media/{$media->id}")->assertNotFound();
     }
 }
