@@ -202,41 +202,16 @@ function renderNavbar() {
     return `
     <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-6">
-                <a href="#/" data-nav="home" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-                        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="text-lg font-bold tracking-tight text-white group-hover:text-cyan-300 transition">FlipPlay</span>
-                        <span class="hidden sm:inline-block ml-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">JWT Studio</span>
-                    </div>
-                </a>
+            <a href="#/" data-nav="home" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z" />
+                    </svg>
+                </div>
+                <span class="text-lg font-bold tracking-tight text-white group-hover:text-cyan-300 transition">FlipPlay</span>
+            </a>
 
-                <nav class="hidden md:flex items-center gap-1">
-                    <button type="button" data-nav="home"
-                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${state.view === 'home' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-900'}">
-                        Katalog
-                    </button>
-                    ${state.user ? `
-                        <button type="button" data-nav="collection"
-                            class="px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${state.view === 'collection' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-900'}">
-                            Koleksi Saya
-                        </button>
-                    ` : ''}
-                    ${isCreator ? `
-                        <button type="button" data-nav="studio"
-                            class="px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer flex items-center gap-1.5 ${state.view === 'studio' ? 'bg-indigo-600/20 text-indigo-300 border border-indigo-500/40' : 'text-indigo-300 hover:bg-indigo-950/60 border border-transparent'}">
-                            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
-                            Creator Studio
-                        </button>
-                    ` : ''}
-                </nav>
-            </div>
-
-            <div class="flex items-center gap-3">
+            <div class="relative flex items-center gap-3">
                 ${state.loading.init ? `
                     <div class="flex items-center gap-2 text-xs text-slate-400">
                         ${spinnerSvg('w-3.5 h-3.5')}
@@ -248,32 +223,50 @@ function renderNavbar() {
                             <p class="text-xs font-semibold text-white leading-tight">${escapeHtml(state.user.name)}</p>
                             <p class="text-[11px] text-slate-400 leading-tight">${escapeHtml(state.user.email)}</p>
                         </div>
-                        <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide rounded-md ${isCreator ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">
-                            ${escapeHtml(state.user.role)}
-                        </span>
                     </div>
-                    <button type="button" id="btn-logout" ${state.loading.logout ? 'disabled' : ''}
-                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium bg-rose-600/15 text-rose-300 hover:bg-rose-600/25 border border-rose-500/30 transition cursor-pointer disabled:opacity-50">
-                        ${state.loading.logout ? `${spinnerSvg('w-4 h-4')} Keluar...` : 'Logout'}
+                ` : ''}
+
+            <button type="button" id="btn-menu-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-menu"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
+                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+            <nav id="nav-menu" hidden
+                class="absolute right-0 top-full z-40 mt-2 w-56 rounded-xl border border-slate-800 bg-slate-900 p-2 shadow-xl shadow-black/30">
+                <button type="button" data-nav="home"
+                    class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${state.view === 'home' ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">
+                    Katalog
+                </button>
+                ${state.user ? `
+                    <button type="button" data-nav="collection"
+                        class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${state.view === 'collection' ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">
+                        Koleksi Saya
                     </button>
                 ` : `
                     <button type="button" data-nav="login"
-                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition cursor-pointer ${state.view === 'login' ? 'bg-slate-800 text-white' : 'text-slate-300 hover:text-white hover:bg-slate-900'}">
+                        class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
                         Login
                     </button>
                     <button type="button" data-nav="register"
-                        class="px-4 py-2 rounded-lg text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition cursor-pointer shadow-md shadow-cyan-500/20">
+                        class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
                         Register
                     </button>
                 `}
-            </div>
-        </div>
-
-        <!-- Mobile nav -->
-        <div class="md:hidden border-t border-slate-800/80 px-4 py-2 flex items-center gap-2 overflow-x-auto">
-            <button type="button" data-nav="home" class="px-3 py-1.5 rounded-lg text-xs font-medium ${state.view === 'home' ? 'bg-slate-800 text-white' : 'text-slate-400'}">Katalog</button>
-            ${state.user ? `<button type="button" data-nav="collection" class="px-3 py-1.5 rounded-lg text-xs font-medium ${state.view === 'collection' ? 'bg-slate-800 text-white' : 'text-slate-400'}">Koleksi Saya</button>` : ''}
-            ${isCreator ? `<button type="button" data-nav="studio" class="px-3 py-1.5 rounded-lg text-xs font-medium ${state.view === 'studio' ? 'bg-indigo-600/20 text-indigo-300' : 'text-indigo-300'}">Creator Studio</button>` : ''}
+                ${isCreator ? `
+                    <button type="button" data-nav="studio"
+                        class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${state.view === 'studio' ? 'bg-indigo-600/20 text-indigo-300' : 'text-indigo-300 hover:bg-indigo-950/60'}">
+                        Creator Studio
+                    </button>
+                ` : ''}
+                ${state.user ? `
+                    <div class="my-1 border-t border-slate-800"></div>
+                    <button type="button" id="btn-logout" ${state.loading.logout ? 'disabled' : ''}
+                        class="w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-rose-300 transition hover:bg-rose-500/10 disabled:cursor-wait disabled:opacity-50">
+                        ${state.loading.logout ? `${spinnerSvg('w-4 h-4')} Keluar...` : 'Logout'}
+                    </button>
+                ` : ''}
+            </nav>
         </div>
     </header>`;
 }
@@ -541,7 +534,6 @@ function renderStudioView() {
     return `
     <section class="space-y-8">
         <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-xs font-semibold border border-indigo-500/30 mb-2">Role: Creator</span>
             <h1 class="text-2xl sm:text-3xl font-bold text-white">Creator Studio</h1>
             <p class="text-sm text-slate-400 mt-1">Kelola konten FlipPlay dan unggah thumbnail menggunakan FormData.</p>
         </div>
@@ -558,7 +550,6 @@ function renderStudioView() {
                     <div>
                         <label for="studio-title" class="block text-xs font-medium text-slate-300 mb-1.5">Judul Konten</label>
                         <input type="text" id="studio-title" name="title" required value="${escapeHtml(state.studioForm.title)}"
-                            placeholder="Contoh: Nebula Horizon"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
                         ${renderFieldErrors('title')}
                     </div>
@@ -578,7 +569,6 @@ function renderStudioView() {
                         <div>
                             <label for="studio-genre" class="block text-xs font-medium text-slate-300 mb-1.5">Genre</label>
                             <input type="text" id="studio-genre" name="genre" required value="${escapeHtml(state.studioForm.genre)}"
-                                placeholder="Contoh: Sci-Fi"
                                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
                             ${renderFieldErrors('genre')}
                         </div>
@@ -586,7 +576,7 @@ function renderStudioView() {
 
                     <div>
                         <label for="studio-thumbnail" class="block text-xs font-medium text-slate-300 mb-1.5">
-                            Cover / Thumbnail (JPG, PNG, WEBP, maks. 2 MB)
+                            Thumbnail JPG, PNG, WEBP, maks. 2 MB
                         </label>
                         <input type="file" id="studio-thumbnail" name="thumbnail" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                             class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-500/20 file:text-indigo-300 hover:file:bg-indigo-500/30 cursor-pointer" />
@@ -725,6 +715,16 @@ function bindEvents() {
             fallback.classList.remove('hidden');
             fallback.classList.add('flex');
         }, { once: true });
+    });
+
+    document.getElementById('btn-menu-toggle')?.addEventListener('click', (event) => {
+        const button = event.currentTarget;
+        const menu = document.getElementById('nav-menu');
+        if (!menu) return;
+
+        menu.hidden = !menu.hidden;
+        button.setAttribute('aria-expanded', String(!menu.hidden));
+        button.setAttribute('aria-label', menu.hidden ? 'Buka menu navigasi' : 'Tutup menu navigasi');
     });
 
     document.querySelectorAll('[data-nav]').forEach((el) => {
