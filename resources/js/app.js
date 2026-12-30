@@ -203,12 +203,12 @@ function renderNavbar() {
     <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="#/" data-nav="home" class="flex items-center gap-2.5 group">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-action to-brand-card flex items-center justify-center shadow-lg shadow-brand-action/20">
                     <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z" />
                     </svg>
                 </div>
-                <span class="text-lg font-bold tracking-tight text-white group-hover:text-cyan-300 transition">FlipPlay</span>
+                <span class="text-lg font-bold tracking-tight text-white group-hover:text-brand-action transition">FlipPlay</span>
             </a>
 
             <div class="relative flex items-center gap-3">
@@ -227,7 +227,7 @@ function renderNavbar() {
                 ` : ''}
 
             <button type="button" id="btn-menu-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-menu"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 transition hover:border-slate-700 hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
+                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 transition hover:border-brand-action/50 hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action">
                 <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                     <path d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -276,7 +276,7 @@ function renderAlert() {
     const styles = {
         success: 'bg-emerald-950/70 border-emerald-500/40 text-emerald-200',
         error: 'bg-rose-950/70 border-rose-500/40 text-rose-200',
-        info: 'bg-cyan-950/70 border-cyan-500/40 text-cyan-200',
+        info: 'bg-brand-action/10 border-brand-action/40 text-brand-action',
     };
     const cls = styles[state.alert.type] || styles.info;
     return `
@@ -294,7 +294,7 @@ function renderMediaCard(item, { showCollectionButton = true } = {}) {
     const thumbnailUrl = item.thumbnail_url;
 
     return `
-    <article class="group rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 overflow-hidden flex flex-col transition shadow-sm hover:shadow-xl hover:shadow-black/30">
+    <article class="group rounded-2xl bg-brand-card border border-brand-card/60 hover:border-brand-card overflow-hidden flex flex-col transition shadow-sm hover:shadow-xl hover:shadow-black/20">
         <div class="relative aspect-video bg-slate-800/80 overflow-hidden">
             ${thumbnailUrl ? `
                 <img src="${escapeHtml(thumbnailUrl)}" alt="${escapeHtml(item.title)}"
@@ -303,7 +303,7 @@ function renderMediaCard(item, { showCollectionButton = true } = {}) {
                     Gambar tidak dapat dimuat
                 </div>
                 <a href="${escapeHtml(thumbnailUrl)}" target="_blank" rel="noopener noreferrer"
-                    class="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-slate-950 text-[11px] font-medium text-cyan-300 border border-slate-700/80 backdrop-blur-sm transition">
+                    class="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-slate-950 text-[11px] font-medium text-brand-action border border-brand-action/30 backdrop-blur-sm transition">
                     Buka File
                 </a>
             ` : `
@@ -329,8 +329,8 @@ function renderMediaCard(item, { showCollectionButton = true } = {}) {
                 <button type="button" data-toggle-collection="${item.id}" ${isToggling ? 'disabled' : ''}
                     class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${inCollection
                 ? 'bg-slate-800 hover:bg-rose-950/70 text-slate-200 hover:text-rose-300 border border-slate-700 hover:border-rose-500/40'
-                : 'bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30'}">
-                    ${isToggling ? `${spinnerSvg('w-3.5 h-3.5')} Memproses...` : (inCollection ? 'Hapus dari Koleksi' : '+ Simpan ke Koleksi')}
+                : 'bg-brand-action hover:bg-brand-action/90 text-slate-950 border border-brand-action'}">
+                    ${isToggling ? `${spinnerSvg('w-3.5 h-3.5')} Memproses...` : (inCollection ? 'Hapus dari Koleksi' : 'Simpan ke Koleksi')}
                 </button>
             ` : ''}
         </div>
@@ -348,7 +348,7 @@ function renderHomeView() {
             <form id="form-search" class="flex items-center gap-2 w-full sm:w-auto">
                 <input type="text" id="input-search" value="${escapeHtml(state.searchQuery)}"
                     placeholder="Cari judul konten..."
-                    class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+                    class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-action" />
                 <button type="submit" ${state.loading.media ? 'disabled' : ''}
                     class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-white transition cursor-pointer disabled:opacity-50">
                     Cari
@@ -359,7 +359,7 @@ function renderHomeView() {
         ${state.loading.media ? `
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 ${[1, 2, 3].map(() => `
-                    <div class="rounded-2xl bg-slate-900/60 border border-slate-800 overflow-hidden animate-pulse">
+                    <div class="rounded-2xl bg-brand-card border border-brand-card/60 overflow-hidden animate-pulse">
                         <div class="aspect-video bg-slate-800"></div>
                         <div class="p-4 space-y-2.5">
                             <div class="h-4 bg-slate-800 rounded w-2/3"></div>
@@ -369,9 +369,9 @@ function renderHomeView() {
                 `).join('')}
             </div>
         ` : state.media.length === 0 ? `
-            <div class="rounded-2xl bg-slate-900/50 border border-slate-800 p-10 text-center">
-                <p class="text-slate-300 font-medium">Belum ada konten media ditemukan.</p>
-                <p class="text-xs text-slate-500 mt-1">Creator dapat menambahkan konten baru melalui Creator Studio.</p>
+            <div class="rounded-2xl bg-brand-card border border-brand-card/60 p-10 text-center">
+                <p class="text-slate-100 font-medium">Belum ada konten media ditemukan.</p>
+                <p class="text-xs text-slate-400 mt-1">Creator dapat menambahkan konten baru melalui Creator Studio.</p>
             </div>
         ` : `
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -384,7 +384,7 @@ function renderHomeView() {
 function renderLoginView() {
     return `
     <section class="max-w-md mx-auto">
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 sm:p-8 shadow-2xl">
+        <div class="rounded-2xl bg-brand-card border border-brand-card/60 p-6 sm:p-8 shadow-2xl">
             <h1 class="text-2xl font-bold text-white">Masuk ke FlipPlay</h1>
             <p class="text-sm text-slate-400 mt-1">Login dengan akun Anda untuk mendapatkan token JWT.</p>
 
@@ -392,26 +392,26 @@ function renderLoginView() {
                 <div>
                     <label for="login-email" class="block text-xs font-medium text-slate-300 mb-1.5">Email</label>
                     <input type="email" id="login-email" name="email" required placeholder="nama@example.com"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-brand-action" />
                     ${renderFieldErrors('email')}
                 </div>
 
                 <div>
                     <label for="login-password" class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
                     <input type="password" id="login-password" name="password" required placeholder="••••••••"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-brand-action" />
                     ${renderFieldErrors('password')}
                 </div>
 
                 <button type="submit" ${state.loading.auth ? 'disabled' : ''}
-                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition cursor-pointer disabled:opacity-50">
+                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-action hover:bg-brand-action/90 text-slate-950 font-semibold text-sm transition cursor-pointer disabled:opacity-50">
                     ${state.loading.auth ? `${spinnerSvg('w-4 h-4')} Memproses Login...` : 'Login'}
                 </button>
             </form>
 
-            <div class="mt-5 pt-5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <div class="mt-5 pt-5 border-t border-slate-700 flex items-center justify-between text-xs text-slate-400">
                 <span>Belum punya akun?</span>
-                <button type="button" data-nav="register" class="text-cyan-400 hover:text-cyan-300 font-medium cursor-pointer">Daftar di sini</button>
+                <button type="button" data-nav="register" class="text-brand-action hover:text-brand-action/80 font-medium cursor-pointer">Daftar di sini</button>
             </div>
         </div>
     </section>`;
@@ -420,7 +420,7 @@ function renderLoginView() {
 function renderRegisterView() {
     return `
     <section class="max-w-md mx-auto">
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 sm:p-8 shadow-2xl">
+        <div class="rounded-2xl bg-brand-card border border-brand-card/60 p-6 sm:p-8 shadow-2xl">
             <h1 class="text-2xl font-bold text-white">Daftar Akun Baru</h1>
             <p class="text-sm text-slate-400 mt-1">Pendaftaran publik otomatis mendapatkan role <span class="text-emerald-300 font-medium">user</span>.</p>
 
@@ -428,39 +428,39 @@ function renderRegisterView() {
                 <div>
                     <label for="reg-name" class="block text-xs font-medium text-slate-300 mb-1.5">Nama Lengkap</label>
                     <input type="text" id="reg-name" name="name" required placeholder="Nama Anda"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-brand-action" />
                     ${renderFieldErrors('name')}
                 </div>
 
                 <div>
                     <label for="reg-email" class="block text-xs font-medium text-slate-300 mb-1.5">Email</label>
                     <input type="email" id="reg-email" name="email" required placeholder="nama@example.com"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-brand-action" />
                     ${renderFieldErrors('email')}
                 </div>
 
                 <div>
                     <label for="reg-password" class="block text-xs font-medium text-slate-300 mb-1.5">Password (min. 8 karakter)</label>
                     <input type="password" id="reg-password" name="password" required placeholder="••••••••"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-brand-action" />
                     ${renderFieldErrors('password')}
                 </div>
 
                 <div>
                     <label for="reg-password-confirmation" class="block text-xs font-medium text-slate-300 mb-1.5">Konfirmasi Password</label>
                     <input type="password" id="reg-password-confirmation" name="password_confirmation" required placeholder="••••••••"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500" />
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-brand-action" />
                 </div>
 
                 <button type="submit" ${state.loading.auth ? 'disabled' : ''}
-                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition cursor-pointer disabled:opacity-50">
+                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-action hover:bg-brand-action/90 text-slate-950 font-semibold text-sm transition cursor-pointer disabled:opacity-50">
                     ${state.loading.auth ? `${spinnerSvg('w-4 h-4')} Mendaftarkan...` : 'Daftar Sekarang'}
                 </button>
             </form>
 
-            <div class="mt-5 pt-5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+            <div class="mt-5 pt-5 border-t border-slate-700 flex items-center justify-between text-xs text-slate-400">
                 <span>Sudah punya akun?</span>
-                <button type="button" data-nav="login" class="text-cyan-400 hover:text-cyan-300 font-medium cursor-pointer">Login di sini</button>
+                <button type="button" data-nav="login" class="text-brand-action hover:text-brand-action/80 font-medium cursor-pointer">Login di sini</button>
             </div>
         </div>
     </section>`;
@@ -469,10 +469,10 @@ function renderRegisterView() {
 function renderCollectionView() {
     if (!state.user) {
         return `
-        <section class="max-w-lg mx-auto rounded-2xl bg-slate-900/80 border border-rose-500/30 p-8 text-center space-y-4">
+        <section class="max-w-lg mx-auto rounded-2xl bg-brand-card border border-rose-500/30 p-8 text-center space-y-4">
             <h1 class="text-xl font-bold text-white">Autentikasi Diperlukan (401)</h1>
             <p class="text-sm text-slate-400">Anda harus login terlebih dahulu untuk melihat koleksi pribadi Anda.</p>
-            <button type="button" data-nav="login" class="px-5 py-2 rounded-xl bg-cyan-500 text-slate-950 text-sm font-semibold cursor-pointer">Login Sekarang</button>
+            <button type="button" data-nav="login" class="px-5 py-2 rounded-xl bg-brand-action text-slate-950 text-sm font-semibold cursor-pointer">Login Sekarang</button>
         </section>`;
     }
 
@@ -495,8 +495,8 @@ function renderCollectionView() {
                 <span>Mengambil koleksi Anda...</span>
             </div>
         ` : state.collection.length === 0 ? `
-            <div class="rounded-2xl bg-slate-900/50 border border-slate-800 p-10 text-center space-y-3">
-                <p class="text-slate-300 font-medium">Koleksi Anda masih kosong.</p>
+            <div class="rounded-2xl bg-brand-card border border-brand-card/60 p-10 text-center space-y-3">
+                <p class="text-slate-100 font-medium">Koleksi Anda masih kosong.</p>
                 <button type="button" data-nav="home" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white cursor-pointer">Jelajahi Katalog</button>
             </div>
         ` : `
@@ -510,17 +510,17 @@ function renderCollectionView() {
 function renderStudioView() {
     if (!state.user) {
         return `
-        <section class="max-w-lg mx-auto rounded-2xl bg-slate-900/80 border border-rose-500/30 p-8 text-center space-y-4">
+        <section class="max-w-lg mx-auto rounded-2xl bg-brand-card border border-rose-500/30 p-8 text-center space-y-4">
             <span class="inline-block px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-xs font-semibold">401 Unauthorized</span>
             <h1 class="text-xl font-bold text-white">Akses Creator Studio Ditolak</h1>
             <p class="text-sm text-slate-400">Anda belum login. Silakan login menggunakan akun dengan role <code class="text-indigo-300">creator</code>.</p>
-            <button type="button" data-nav="login" class="px-5 py-2 rounded-xl bg-cyan-500 text-slate-950 text-sm font-semibold cursor-pointer">Ke Halaman Login</button>
+            <button type="button" data-nav="login" class="px-5 py-2 rounded-xl bg-brand-action text-slate-950 text-sm font-semibold cursor-pointer">Ke Halaman Login</button>
         </section>`;
     }
 
     if (state.user.role !== 'creator') {
         return `
-        <section class="max-w-lg mx-auto rounded-2xl bg-slate-900/80 border border-amber-500/30 p-8 text-center space-y-4">
+        <section class="max-w-lg mx-auto rounded-2xl bg-brand-card border border-amber-500/30 p-8 text-center space-y-4">
             <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-semibold">403 Forbidden</span>
             <h1 class="text-xl font-bold text-white">Hak Akses Tidak Mencukupi</h1>
             <p class="text-sm text-slate-400">Akun Anda memiliki role <code class="text-emerald-300">${escapeHtml(state.user.role)}</code>. Creator Studio hanya dapat diakses oleh role <code class="text-indigo-300">creator</code>.</p>
@@ -535,12 +535,12 @@ function renderStudioView() {
     <section class="space-y-8">
         <div>
             <h1 class="text-2xl sm:text-3xl font-bold text-white">Creator Studio</h1>
-            <p class="text-sm text-slate-400 mt-1">Kelola konten FlipPlay dan unggah thumbnail menggunakan FormData.</p>
+            <p class="text-sm text-slate-400 mt-1">Kelola konten, perbarui informasinya, dan publikasikan karya terbaru Anda di FlipPlay.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <!-- Form Create / Edit -->
-            <div class="lg:col-span-5 rounded-2xl bg-slate-900/90 border border-slate-800 p-6">
+            <div class="lg:col-span-5 rounded-2xl bg-brand-card border border-brand-card/60 p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-lg font-semibold text-white">${editing ? 'Edit Konten Media' : 'Tambah Konten Baru'}</h2>
                     ${editing ? `<button type="button" id="btn-cancel-edit" class="text-xs text-slate-400 hover:text-white cursor-pointer">Batal Edit</button>` : ''}
@@ -579,7 +579,7 @@ function renderStudioView() {
                             Thumbnail JPG, PNG, WEBP, maks. 2 MB
                         </label>
                         <input type="file" id="studio-thumbnail" name="thumbnail" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                            class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-500/20 file:text-indigo-300 hover:file:bg-indigo-500/30 cursor-pointer" />
+                            class="block w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-action file:text-slate-950 hover:file:bg-brand-action/90 cursor-pointer" />
                         ${renderFieldErrors('thumbnail')}
 
                         ${previewUrl ? `
@@ -590,7 +590,7 @@ function renderStudioView() {
                     </div>
 
                     <button type="submit" ${state.loading.studioSubmit ? 'disabled' : ''}
-                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-sm transition cursor-pointer disabled:opacity-50">
+                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-action hover:bg-brand-action/90 text-slate-950 font-semibold text-sm transition cursor-pointer disabled:opacity-50">
                         ${state.loading.studioSubmit
             ? `${spinnerSvg('w-4 h-4')} Mengunggah & Menyimpan...`
             : (editing ? 'Simpan Perubahan' : 'Publikasikan Konten')}
@@ -614,7 +614,7 @@ function renderStudioView() {
                         <span>Memuat daftar konten...</span>
                     </div>
                 ` : state.media.length === 0 ? `
-                    <div class="rounded-2xl bg-slate-900/50 border border-slate-800 p-8 text-center text-sm text-slate-400">
+                    <div class="rounded-2xl bg-brand-card border border-brand-card/60 p-8 text-center text-sm text-slate-400">
                         Belum ada konten. Gunakan formulir di sebelah kiri untuk menambahkan konten pertama.
                     </div>
                 ` : `
@@ -622,7 +622,7 @@ function renderStudioView() {
                         ${state.media.map((item) => {
                 const isDeleting = state.loading.studioDeleteId === item.id;
                 return `
-                            <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 flex items-center justify-between gap-4">
+                            <div class="rounded-xl bg-brand-card border border-brand-card/60 p-3.5 flex items-center justify-between gap-4">
                                 <div class="flex items-center gap-3.5 min-w-0">
                                     <div class="w-20 h-12 rounded-lg bg-slate-800 overflow-hidden shrink-0">
                                         ${item.thumbnail_url
@@ -657,7 +657,7 @@ function renderStudioView() {
 
 function renderFooter() {
     return `
-    <footer class="border-t border-slate-800/80 mt-12">
+    <footer class="border-t border-slate-950/20 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex flex-col items-center sm:items-start gap-1.5 min-w-0">
                 <span class="text-xs font-semibold text-slate-300">FlipPlay</span>

@@ -8,4 +8,7 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-brand-action: #3B82F6;
+    --color-brand-card: #172A46;
+    --color-brand-primary: #0B1220;
 }
