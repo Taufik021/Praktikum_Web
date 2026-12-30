@@ -98,12 +98,29 @@ function escapeHtml(value) {
         .replace(/'/g, '&#039;');
 }
 
+let alertTimeoutId = null;
+
 function setAlert(type, message) {
-    state.alert = { type, message };
+    if (alertTimeoutId !== null) {
+        window.clearTimeout(alertTimeoutId);
+    }
+
+    const alert = { type, message };
+    state.alert = alert;
+    alertTimeoutId = window.setTimeout(() => {
+        if (state.alert === alert) {
+            clearAlert();
+            render();
+        }
+    }, 5000);
 }
 
 function clearAlert() {
     state.alert = null;
+    if (alertTimeoutId !== null) {
+        window.clearTimeout(alertTimeoutId);
+        alertTimeoutId = null;
+    }
 }
 
 function spinnerSvg(sizeClass = 'w-4 h-4') {
@@ -342,7 +359,9 @@ function renderHomeView() {
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Katalog FlipPlay</h1>
-                <p class="text-sm text-slate-400 mt-1">Jelajahi film, serial, dan konten pilihan dari kreator FlipPlay.</p>
+                <p class="text-sm text-slate-400 mt-1">Temukan film, serial, anime, dokumenter, dan berbagai
+                konten menarik dari kreator FlipPlay. Jelajahi katalog, cari
+                tontonan favorit, lalu simpan pilihan Anda ke koleksi pribadi.</p>
             </div>
 
             <form id="form-search" class="flex items-center gap-2 w-full sm:w-auto">
@@ -422,7 +441,7 @@ function renderRegisterView() {
     <section class="max-w-md mx-auto">
         <div class="rounded-2xl bg-brand-card border border-brand-card/60 p-6 sm:p-8 shadow-2xl">
             <h1 class="text-2xl font-bold text-white">Daftar Akun Baru</h1>
-            <p class="text-sm text-slate-400 mt-1">Pendaftaran publik otomatis mendapatkan role <span class="text-emerald-300 font-medium">user</span>.</p>
+            <p class="text-sm text-slate-400 mt-1">Pendaftaran publik otomatis mendapatkan role <span class="text-indigo-300 font-medium">user</span>.</p>
 
             <form id="form-register" class="mt-6 space-y-4">
                 <div>
@@ -523,7 +542,7 @@ function renderStudioView() {
         <section class="max-w-lg mx-auto rounded-2xl bg-brand-card border border-amber-500/30 p-8 text-center space-y-4">
             <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-semibold">403 Forbidden</span>
             <h1 class="text-xl font-bold text-white">Hak Akses Tidak Mencukupi</h1>
-            <p class="text-sm text-slate-400">Akun Anda memiliki role <code class="text-emerald-300">${escapeHtml(state.user.role)}</code>. Creator Studio hanya dapat diakses oleh role <code class="text-indigo-300">creator</code>.</p>
+            <p class="text-sm text-slate-400">Akun Anda memiliki role <code class="text-indigo-300">${escapeHtml(state.user.role)}</code>. Creator Studio hanya dapat diakses oleh role <code class="text-indigo-300">creator</code>.</p>
             <button type="button" data-nav="home" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold cursor-pointer">Kembali ke Katalog</button>
         </section>`;
     }
@@ -749,7 +768,7 @@ function bindEvents() {
             state.token = null;
             state.collection = [];
             state.editingMedia = null;
-            setAlert('info', 'Anda telah logout dan token JWT telah dihapus.');
+            setAlert('info', 'Anda telah logout dan token telah dihapus.');
             navigate('home');
         } catch (error) {
             const parsed = parseApiError(error);
@@ -776,19 +795,12 @@ function bindEvents() {
             const user = await fetchMe();
             state.user = user;
             setAlert('success', `Token valid sebagai ${user.name}`);
-            const successAlert = state.alert;
-            window.setTimeout(() => {
-                if (state.alert === successAlert) {
-                    clearAlert();
-                    render();
-                }
-            }, 5000);
         } catch (error) {
             const parsed = parseApiError(error);
             if (parsed.status === 401) {
                 handleUnauthorized();
             }
-            setAlert('error', `Aksi protected ditolak (HTTP ${parsed.status || 'ERR'}): ${parsed.message}`);
+            setAlert('error', `Aksi protected ditolak HTTP ${parsed.status || 'ERR'}: ${parsed.message}`);
         } finally {
             state.loading.protectedCheck = false;
             render();

@@ -1,109 +1,132 @@
-# FlipPlay — Platform Streaming & Creator Studio
+# FlipPlay
 
-Aplikasi web **FlipPlay** yang menghubungkan **REST API Laravel (JWT Authentication, Role-Based Access Control, File Upload, dan CORS)** dengan **Frontend SPA** berbasis Vite, Tailwind CSS, dan Axios.
+FlipPlay adalah aplikasi katalog hiburan dengan **Laravel REST API** dan **frontend single-page**. Pengguna dapat menjelajahi film, serial, anime, dokumenter, dan konten lainnya; menyimpan pilihan ke koleksi; serta, dengan akun creator, mengelola konten dan thumbnail.
 
-## Fitur Utama
+## Fitur
 
-- **Autentikasi JWT**: Registrasi (otomatis role `user`), Login, penyimpanan token JWT di `localStorage`, lampiran header `Authorization: Bearer <token>` otomatis pada setiap request terproteksi, dan Logout dengan revokasi token.
-- **Role-Based UI**:
-  - Pengguna umum (`user`) melihat katalog FlipPlay dan dapat mengelola **Koleksi Saya**.
-  - Menu & halaman **Creator Studio** hanya ditampilkan kepada pengguna dengan role `creator` dan dilindungi di sisi frontend maupun backend (`401`/`403`).
-- **Upload File (`FormData`)**: Creator dapat mengunggah dan memperbarui cover/thumbnail gambar (`JPG`, `PNG`, `WEBP`, maks. 2 MB) menggunakan `FormData`, dengan pratinjau langsung dan tampilan file melalui URL publik dari API.
-- **Loading State & Error Handling**: Indikator loading pada setiap proses fetch/submit dan penanganan pesan error terstruktur termasuk error validasi (`422`), `401`, dan `403`.
-- **Konfigurasi Terpusat**: Base URL API dikonfigurasi melalui environment variable `VITE_API_BASE_URL` pada `resources/js/config/api.js`.
+- **Katalog konten** dengan pencarian berdasarkan judul.
+- **Akun dan autentikasi JWT**: daftar, login, validasi sesi, dan logout.
+- **Koleksi pribadi**: pengguna yang login dapat menyimpan dan menghapus konten dari koleksi.
+- **Creator Studio**: creator dapat menambah, mengedit, dan menghapus konten.
+- **Unggah thumbnail** JPG, PNG, atau WEBP hingga 2 MB, termasuk pratinjau gambar.
+- **Menu navigasi ringkas** di tombol hamburger, dengan pilihan sesuai status login dan role.
+- **Pemeriksaan sesi** melalui tombol **Cek sesi** di footer. Notifikasi aplikasi hilang otomatis setelah 5 detik.
+- **Tampilan responsif** dengan tema biru gelap, card navy, dan aksen biru.
+- Penanganan status loading, validasi formulir, serta respons API seperti `401`, `403`, dan `422`.
 
----
+## Teknologi
 
-## Persyaratan Sistem
+- PHP 8.2 atau lebih baru, Laravel 12
+- MySQL atau SQLite
+- Node.js dan npm, Vite 7
+- Tailwind CSS 4, Axios
+- JWT untuk autentikasi API
 
-- PHP >= 8.2 & Composer
-- Node.js >= 20 & npm
-- Database MySQL atau SQLite
+## Menjalankan aplikasi
 
----
+Pastikan PHP, Composer, Node.js, npm, dan ekstensi PHP yang dibutuhkan Laravel sudah tersedia.
 
-## Cara Menjalankan Project
+### 1. Pasang dependensi
 
-1. **Clone repository & masuk ke direktori project**
-   ```bash
-   git clone <url-repository>
-   cd Demo_4_5_6
-   ```
+Dari folder proyek:
 
-2. **Install dependensi backend & frontend**
-   ```bash
-   composer install
-   npm install
-   ```
+```bash
+composer install
+npm install
+```
 
-3. **Salin dan sesuaikan file environment**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-   Jika memakai SQLite dan file database belum tersedia, buat `database/database.sqlite` terlebih dahulu (`New-Item database/database.sqlite -ItemType File` di PowerShell atau `touch database/database.sqlite` di macOS/Linux).
-   Pastikan variabel berikut disesuaikan pada `.env`:
-   - Konfigurasi database (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`)
-   - `VITE_API_BASE_URL=http://127.0.0.1:8000/api`
-   - `CORS_ALLOWED_ORIGINS=*` (isi dengan domain frontend saat production)
-   - `JWT_SECRET=` (opsional; jika kosong menggunakan `APP_KEY`)
+### 2. Siapkan konfigurasi lokal
 
-4. **Jalankan migrasi, seeder, dan storage link**
-   ```bash
-   php artisan migrate --seed
-   php artisan storage:link
-   ```
+Salin `.env.example` menjadi `.env`, lalu buat application key:
 
-5. **Build aset frontend & jalankan server**
-   ```bash
-   npm run build
-   php artisan serve
-   ```
-   Untuk mode pengembangan dengan hot-reload Vite:
-   ```bash
-   npm run dev
-   ```
-   Akses aplikasi di `http://127.0.0.1:8000`.
+```powershell
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
----
+Konfigurasi contoh memakai SQLite. Jika file database belum ada, buat terlebih dahulu:
 
-## Akun Demo
+```powershell
+if (!(Test-Path database\database.sqlite)) {
+    New-Item database\database.sqlite -ItemType File
+}
+```
 
-Seeder menyediakan akun Creator bawaan:
-- **Email**: `creator@example.com`
-- **Password**: `password`
-- **Role**: `creator`
+Pastikan `.env` berisi konfigurasi database yang sesuai. Untuk alamat API lokal, gunakan:
 
-Seeder juga menyediakan akun pengguna:
-- **Email**: `test@example.com`
-- **Password**: `password`
-- **Role**: `user`
+```dotenv
+VITE_API_BASE_URL=http://127.0.0.1:8000/api
+```
 
-Untuk menguji pendaftaran pengguna baru, daftar melalui halaman **Register** di frontend atau endpoint `POST /api/auth/register`. Pendaftaran publik selalu menghasilkan role `user`.
+Jika `VITE_API_BASE_URL` tidak diisi, frontend menggunakan alamat `/api` pada origin yang sama. Sesuaikan `CORS_ALLOWED_ORIGINS` untuk domain frontend yang digunakan, terutama di luar lingkungan lokal.
 
-## Langkah Verifikasi Demo
+### 3. Siapkan database dan penyimpanan gambar
 
-1. Jalankan backend dan frontend sesuai langkah di atas, lalu buka `http://127.0.0.1:8000`.
-2. Daftar akun baru atau login sebagai `test@example.com`. Katalog dimuat dari API dan menu **Creator Studio** tidak ditampilkan.
-3. Buka URL `http://127.0.0.1:8000/#/studio`. Akun tanpa login atau dengan role `user` diarahkan ke halaman login dengan pesan akses.
-4. Logout, lalu login dengan akun `creator@example.com`. Menu **Creator Studio** akan tersedia.
-5. Tambahkan konten dari form Creator Studio. Coba kirim data tidak valid untuk melihat pesan validasi per field.
-6. Pilih cover JPG, PNG, atau WEBP (maks. 2 MB) dan publikasikan. Upload dikirim sebagai `FormData`; thumbnail ditampilkan menggunakan `thumbnail_url` dari API. Konten baru juga muncul di katalog.
-7. Gunakan tombol **Edit** atau **Hapus** pada daftar konten untuk memverifikasi perubahan.
-8. Untuk menguji sesi berakhir, hapus `flipplay_jwt_token` dari `localStorage` melalui DevTools, lalu pilih **Uji Aksi Protected (/auth/me)**. Aplikasi menghapus sesi lokal dan mengarahkan ke login dengan pesan 401.
-9. Login kembali, lalu logout. Logout memanggil endpoint API dan menghapus token serta data user dari `localStorage`.
+```bash
+php artisan migrate --seed
+php artisan storage:link
+```
 
----
+Seeder membuat akun demo di bawah. Simpan gambar yang diunggah pada storage publik agar thumbnail dapat ditampilkan.
 
-## Dokumentasi API & Postman
+### 4. Jalankan aplikasi
 
-- **Dokumentasi Endpoint API** (Method, Endpoint, Auth, Role, Deskripsi): [`docs/api-documentation.md`](docs/api-documentation.md)
-- **Postman Collection**: [`postman/FlipPlay.postman_collection.json`](postman/FlipPlay.postman_collection.json)
-- **Panduan Pengujian Postman**: [`docs/creator-studio-postman.md`](docs/creator-studio-postman.md)
+Untuk penggunaan lokal, jalankan backend:
 
----
+```bash
+php artisan serve
+```
 
-## Pengujian Otomatis
+Kemudian buka `http://127.0.0.1:8000`.
+
+Untuk pengembangan dengan hot reload, jalankan Vite di terminal lain:
+
+```bash
+npm run dev
+```
+
+Untuk membangun aset produksi, jalankan:
+
+```bash
+npm run build
+```
+
+## Akun demo
+
+| Role | Email | Password |
+|---|---|---|
+| Creator | `creator@example.com` | `password` |
+| User | `test@example.com` | `password` |
+
+Pendaftaran publik membuat akun dengan role `user`. Akun creator demo dibuat oleh seeder.
+
+## Alur penggunaan
+
+1. Buka katalog FlipPlay untuk melihat dan mencari konten.
+2. Login menggunakan akun demo atau daftar akun baru.
+3. Buka menu hamburger di kanan atas. Setelah login, menu menyediakan **Katalog**, **Koleksi Saya**, dan **Logout**.
+4. Pilih **Simpan ke Koleksi** pada konten untuk menambahkannya ke koleksi pribadi.
+5. Login sebagai creator untuk membuka **Creator Studio** dari menu. Tambahkan konten melalui formulir, lalu publikasikan; konten dapat diedit atau dihapus dari daftar.
+6. Klik **Cek sesi** di footer untuk menguji endpoint terlindungi `/api/auth/me`. Jika berhasil, aplikasi menampilkan konfirmasi validitas token dan nama pengguna selama 5 detik.
+
+## Pengujian akses dan sesi
+
+- Buka `http://127.0.0.1:8000/#/studio` tanpa login atau sebagai user. Akses Creator Studio dibatasi.
+- Login dengan akun creator untuk mengakses fitur pengelolaan konten.
+- Gunakan **Cek sesi** untuk menguji token. Jika token tidak berlaku, aplikasi menangani respons `401` dan mengarahkan pengguna untuk login kembali.
+- Coba kirim formulir Creator Studio dengan input tidak valid untuk melihat pesan validasi.
+
+## Dokumentasi API dan Postman
+
+- [Dokumentasi endpoint API](docs/api-documentation.md)
+- [Postman Collection](postman/FlipPlay.postman_collection.json)
+- [Panduan pengujian Creator Studio dengan Postman](docs/creator-studio-postman.md)
+
+Base URL API lokal: `http://127.0.0.1:8000/api`. Endpoint yang memerlukan autentikasi menggunakan token JWT.
+
+## Pengujian otomatis
+
+Jalankan pengujian backend Laravel:
 
 ```bash
 php artisan test
