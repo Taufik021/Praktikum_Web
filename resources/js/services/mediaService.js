@@ -18,9 +18,7 @@ export async function createCreatorMedia({ title, type, genre, thumbnailFile }) 
         formData.append('thumbnail', thumbnailFile);
     }
 
-    const response = await apiClient.post('/creator/media', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const response = await apiClient.post('/creator/media', formData);
     return response.data;
 }
 
@@ -34,9 +32,7 @@ export async function updateCreatorMedia(id, { title, type, genre, thumbnailFile
         formData.append('thumbnail', thumbnailFile);
     }
 
-    const response = await apiClient.post(`/creator/media/${id}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const response = await apiClient.post(`/creator/media/${id}`, formData);
     return response.data;
 }
 
